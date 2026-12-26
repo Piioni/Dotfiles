@@ -60,6 +60,15 @@ Close every code change with `Risk: item N (reason)` or `Risk: none`. Before wri
 - Adding or changing a command, option or message updates its help text and docs.
 - Scratch state (temp dirs, HOME, TMPDIR, caches) lives outside the worktree in `mktemp -d`; workers report paths, the parent removes them.
 
+## Heavy commands
+
+Test suites, builds and benchmarks compete for the same cores. Under contention they run several times slower and fail for reasons that are not in the code.
+
+- Run one heavy command at a time on the machine: never two suites or builds at once, counting the parent, subagents and other sessions. If the repository has a queue or lock wrapper for its test runner, call the runner only through it.
+- Before a heavy or timed run, read the load (`uptime`). If the 1-minute load is above half the core count, wait, or report the run as contended. Never record a timing from a contended run, and rerun a failure alone before treating it as a regression.
+- Measure each baseline once, record it in the feature doc and reuse it. The parent reuses the results a subagent reported and runs one whole-suite gate at the end, not one per task.
+- Before the first heavy run, list runner processes left over from earlier sessions and report them; stop only the ones this session started.
+
 ## Feature document
 
 Fixed order, stable content first and the growing log last:
