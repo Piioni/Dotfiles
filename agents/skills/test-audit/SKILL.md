@@ -39,6 +39,12 @@ pass after the owner-boundary repair. A regression test that never demonstrably
 failed proves the mock, not the fix. One regression at the owner boundary
 covers the bug; do not replay the same scenario at every layer it crosses.
 
+Prove that failure cheaply. Break the production code once, then run every
+test that should catch the break in one invocation, scoped to the files that
+own those tests and under a timeout. Do not start one runner process per test:
+start-up and compilation dominate a single-test run, so N runs pay that cost N
+times.
+
 ## Junk patterns
 
 The shared checklist for both modes: the authoring gate rejects a new test that
