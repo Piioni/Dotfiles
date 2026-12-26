@@ -95,6 +95,16 @@ A requirement change appends its verbatim Log entry, rewrites only the affected 
 - A unit whose Risk line names a high-risk item gets its own commit.
 - Above ~400 lines across the feature, plan the split with the `work-unit-commits` and `chained-pr` skills before creating any pull request.
 
+## Unattended runs
+
+A run that stalls holds the session and does no work.
+
+- Keep anything that can raise a permission prompt (`rm -rf`, writes outside the worktree) out of a script that also starts a long run: use a fresh `mktemp -d` instead of deleting, or run the prompting step alone first.
+- Run a loop expected to take more than a few minutes under `systemd-inhibit --what=sleep:idle` (or the platform's equivalent), so the machine does not suspend in the middle. When a run takes far longer than expected, check for a suspend or a pending prompt before blaming the code.
+- Give every network call its own deadline and every loop a per-item timeout. If a job shows no progress, or most of its requests fail, stop and report the gap instead of rewriting and restarting it. No retry or sleep loop longer than two minutes against a blocked endpoint.
+- One rate-limited service gets one owner: never fan several subagents out against the same API.
+- Write raw data to a file and print counts plus a small sample.
+
 ## Resume
 
 `mem_context`, then project- and feature-scoped `mem_search`, then `mem_get_observation` for the full document, then the task file itself; reconcile current requirements, code and proof before the next unfinished task.
